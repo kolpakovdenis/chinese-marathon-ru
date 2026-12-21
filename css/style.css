@@ -386,7 +386,7 @@ main{flex:1;padding:16px 16px 52px}
 .write-verdict .score-num{font-size:26px}
 
 /* ---------- Обводка диалога: трафарет + стилус ---------- */
-.dw-card{padding:14px 12px 10px;margin-top:12px}
+.dw-card{padding:14px 10px 10px;margin-top:12px}
 .dw-title{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800}
 .dw-title .ic{width:20px;height:20px;color:var(--accent)}
 .dw-sub{font-size:13.5px;color:var(--muted);margin:4px 2px 2px;line-height:1.4}
@@ -709,6 +709,15 @@ body.with-dock main{padding-right:118px}
   font-size:15px;line-height:1.22;letter-spacing:.5px;color:var(--kgc);
   white-space:nowrap;
 }
+/* цифра тона у слога хангыля (1–4, 0 — нейтральный) */
+.zs-kg sup,.kgc i sup{font-family:var(--font);font-style:normal;font-size:.58em;font-weight:800;line-height:1;opacity:.85;margin-left:1px;letter-spacing:0}
+.zs-kg sup.t0,.kgc i sup.t0{color:var(--tone-0)}
+.zs-kg sup.t1,.kgc i sup.t1{color:var(--tone-1)}
+.zs-kg sup.t2,.kgc i sup.t2{color:var(--tone-2)}
+.zs-kg sup.t3,.kgc i sup.t3{color:var(--tone-3)}
+.zs-kg sup.t4,.kgc i sup.t4{color:var(--tone-4)}
+/* маркер «хангыль — приближённая подсказка» */
+.zs-appr{font-style:normal;font-weight:700;opacity:.55;margin-right:2px}
 .zs-hz{
   font-family:var(--font);font-weight:500;
   font-size:30px;line-height:1.25;letter-spacing:1px;color:var(--text);
@@ -718,6 +727,10 @@ body.with-dock main{padding-right:118px}
 .zs-py{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 10px;font-size:19px;font-weight:600;color:var(--muted);letter-spacing:.3px}
 .zs-py .pt{color:var(--pt,var(--muted))}
 .zs-py .pt.t0{--pt:var(--tone-0)}.zs-py .pt.t1{--pt:var(--tone-1)}.zs-py .pt.t2{--pt:var(--tone-2)}.zs-py .pt.t3{--pt:var(--tone-3)}.zs-py .pt.t4{--pt:var(--tone-4)}
+/* пиньинь под КАЖДЫМ иероглифом (в колонке стопки) */
+.zs-pyc{font-style:normal;font-size:14.5px;font-weight:600;color:var(--muted);line-height:1.25;letter-spacing:.2px;margin-top:1px;white-space:nowrap}
+.zs-pyc .pt{color:var(--pt,var(--muted))}
+.zs-pyc .pt.t0{--pt:var(--tone-0)}.zs-pyc .pt.t1{--pt:var(--tone-1)}.zs-pyc .pt.t2{--pt:var(--tone-2)}.zs-pyc .pt.t3{--pt:var(--tone-3)}.zs-pyc .pt.t4{--pt:var(--tone-4)}
 .zs-ru{font-size:16.5px;font-weight:600;color:var(--text);opacity:.85;line-height:1.4}
 /* пример в карточке — компактная стопка */
 .zstack-ex{margin-top:6px}
@@ -725,6 +738,7 @@ body.with-dock main{padding-right:118px}
 .zstack-ex .zs-kg{font-size:12px}
 .zstack-ex .zs-hz{font-size:23px}
 .zstack-ex .zs-py{font-size:15px}
+.zstack-ex .zs-pyc{font-size:11.5px}
 .zstack-ex .zs-ru{font-size:14px;font-weight:500;opacity:.8}
 /* результат сборки фразы */
 .zstack-mini{background:var(--ok-soft);border-radius:14px;padding:12px 14px}
@@ -734,6 +748,7 @@ body.with-dock main{padding-right:118px}
 .zstack-bub .zs-hz{font-size:24px;line-height:1.3}
 .zstack-bub .zs-kg{font-size:15px}
 .zstack-bub .zs-py{font-size:14.5px;justify-content:flex-start}
+.zstack-bub .zs-pyc{font-size:11.5px}
 .zstack-bub .zs-ru{font-size:13px;opacity:.8;margin-top:1px}
 .bubble.user .zstack-bub .zs-py,.bubble.user .zstack-bub .zs-ru{color:#fff}
 .bubble.user .zstack-bub .zs-kg{color:#ffd9a0}
@@ -757,6 +772,7 @@ body.with-dock main{padding-right:118px}
 .zstack-phr .zs-kg{font-size:17px}
 .zstack-phr .zs-hz{font-size:28px;font-weight:600}
 .zstack-phr .zs-py{font-size:17px}
+.zstack-phr .zs-pyc{font-size:13px}
 .zstack-phr .zs-ru{font-size:15.5px;font-weight:600}
 .phr-say{position:absolute;right:0;top:14px;width:36px;height:36px;border-radius:11px;border:1px solid var(--line);background:var(--surface);display:flex;align-items:center;justify-content:center;color:var(--accent);flex:none}
 .phr-note{font-size:13.5px;color:var(--muted);margin-top:4px;line-height:1.45;text-align:center}
@@ -784,7 +800,7 @@ body.with-dock main{padding-right:118px}
 /* ============================================================
    ПРОПИСИ 2.0: настоящие контуры черт, ми-сетка, подсказки
    ============================================================ */
-.wr-stage{position:relative;width:100%;max-width:360px;margin:0 auto;
+.wr-stage{position:relative;width:100%;max-width:420px;margin:0 auto;
   border:2px solid var(--line);border-radius:18px;background:var(--surface);
   touch-action:none;overflow:hidden;box-shadow:var(--shadow)}
 .wr-stage svg{display:block;width:100%;height:auto;touch-action:none}
@@ -986,7 +1002,7 @@ body.with-dock main{padding-right:118px}
   white-space:nowrap;
 }
 /* бейдж тона внутри строки пиньиня — компактнее */
-.zs-py .wcard-badge{width:32px;height:34px;font-size:13px;border-radius:9px}
+.zs-py .wcard-badge,.zs-col .wcard-badge{width:32px;height:34px;font-size:13px;border-radius:9px}
 .zs-py .wcard-badge .tone-svg{width:17px;height:8px}
 
 /* --- зона 3: пиньинь, слоги в цвете тона (приглушённо) --- */
@@ -996,6 +1012,7 @@ body.with-dock main{padding-right:118px}
 }
 /* в новой стопке пиньинь ведёт .zs-py — приглушённый, с цветом тона */
 .wcard .zs-py{margin-top:4px;font-size:22px}
+.wcard .zs-pyc{margin-top:2px;font-size:17px}
 .wcard-pinyin .pt,.wcard-ex-p .pt{color:var(--pt,var(--muted))}
 .wcard-pinyin .pt.t0,.wcard-ex-p .pt.t0{--pt:var(--tone-0)}
 .wcard-pinyin .pt.t1,.wcard-ex-p .pt.t1{--pt:var(--tone-1)}
@@ -1086,3 +1103,51 @@ body.with-dock main{padding-right:118px}
 .tone-tip{margin-top:9px;color:var(--muted);font-size:13px;text-align:center;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
 .tone-tip .ic{width:16px;height:16px;color:var(--warn);flex:none}
 .rec-line{margin-top:7px;color:var(--muted);font-size:13.5px}
+
+/* ============================================================
+   Разбор оценки, прослушивание своей записи, письменный перевод
+   ============================================================ */
+/* — из чего сложился процент: мелодия тонов / распознанные слова — */
+.score-break{margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--surface2);display:flex;flex-direction:column;gap:8px}
+.break-row{display:flex;align-items:center;gap:10px;font-size:13.5px}
+.break-row small{flex:none;width:118px;color:var(--muted);font-weight:600;line-height:1.2}
+.break-row b{flex:none;width:42px;text-align:right;font-variant-numeric:tabular-nums}
+.break-row b.low{color:var(--bad)}
+.break-row b.mid{color:var(--warn)}
+.break-row b.high{color:var(--ok)}
+.break-bar{flex:1;height:8px;border-radius:999px;background:var(--surface);overflow:hidden}
+.break-bar i{display:block;height:100%;border-radius:999px;transition:width .6s}
+.break-bar i.low{background:var(--bad)}
+.break-bar i.mid{background:var(--warn)}
+.break-bar i.high{background:var(--ok)}
+/* — прослушать свою запись после проверки — */
+.rec-audio{margin-top:12px;padding:10px 12px;border-radius:14px;border:1.5px dashed var(--line);background:var(--surface)}
+.rec-audio-label{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.rec-audio-label .ic{width:15px;height:15px;color:var(--accent);flex:none}
+.rec-player{width:100%;height:36px;border-radius:9px}
+/* — письменный перевод: словарик, поле ввода, вердикт, образец — */
+.transl-card{text-align:left}
+.transl-card .chip{margin-bottom:10px}
+.transl-prompt{font-size:21px;font-weight:700;line-height:1.35;padding:10px 14px;border-radius:14px;background:var(--accent-soft);color:var(--ink)}
+.transl-vocab{margin-top:12px}
+.transl-vocab>small{display:block;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;margin-bottom:6px}
+.tv-chips{display:flex;flex-wrap:wrap;gap:7px}
+.tv-chip{display:inline-flex;align-items:baseline;gap:6px;padding:6px 11px;border-radius:12px;background:var(--surface2);font-size:13.5px}
+.tv-chip b{font-size:16.5px;font-weight:700}
+.tv-chip .tv-py{color:var(--muted);font-weight:600}
+.tv-chip small{color:var(--muted)}
+.transl-area{
+  width:100%;margin-top:12px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);
+  background:var(--surface);color:var(--ink);font-family:var(--font);font-size:19px;line-height:1.5;
+  resize:vertical;min-height:56px;outline:none;transition:border-color .2s
+}
+.transl-area:focus{border-color:var(--accent)}
+.transl-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.transl-verdict{margin-top:12px;display:flex;align-items:flex-start;gap:8px;font-size:14.5px;font-weight:600;padding:10px 13px;border-radius:13px;line-height:1.4}
+.transl-verdict .ic{width:18px;height:18px;flex:none;margin-top:1px}
+.transl-verdict.ok{background:var(--ok-soft);color:var(--ok)}
+.transl-verdict.mid{background:var(--warn-soft);color:var(--warn)}
+.transl-verdict.bad{background:var(--bad-soft);color:var(--bad)}
+.transl-answer{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--surface2);text-align:center}
+.transl-answer>small{display:block;color:var(--muted);font-size:11.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px}
+.transl-answer .zstack{margin:0}
