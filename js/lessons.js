@@ -2050,6 +2050,7 @@ function renderLessonView(blockId, lessonId) {
   showScenery(false);
   const rec = lessonRec(lessonId);
   LP = { b: b, lesson: lesson, idx: rec.done ? 0 : Math.min(rec.stepIdx || 0, lesson.steps.length - 1), ok: 0, miss: 0, skip: 0, xp: 0 };
+  if (typeof loadLessonBank === "function") loadLessonBank(lessonId);   // офлайн-аудио урока — к первому нажатию
   renderTopbar(true, lesson.title, b.title);
   $("#btnBack").onclick = () => go("b/" + b.id);
   showCover();

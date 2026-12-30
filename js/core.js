@@ -485,13 +485,80 @@ if ("speechSynthesis" in window) {
   pickVoice();
   speechSynthesis.onvoiceschanged = pickVoice;
 }
-function canSpeak() { return "speechSynthesis" in window; }
+function canSpeak() {
+  return "speechSynthesis" in window ||
+    (typeof AUDIO_BANK !== "undefined" && AUDIO_BANK && Object.keys(AUDIO_BANK).length > 0);
+}
+/* ключ фразы в аудио-банке: без пунктуации и пробелов —
+   «你好！» и «你好» попадают в одну запись */
+function audioKey(text) {
+  return String(text).replace(/[\s！。？，、；："'（）「」《》!?,.;:()\[\]{}·—–\-…]+/g, "");
+}
+let bankAudio = null;   // текущий плеер офлайн-аудио
+/* КАРТА ФРАЗ → банк (js/audio-index.js): фраза не в памяти → подгружаем нужный файл банка */
+const AUDIO_LESSON = (typeof AUDIO_KEY_LESSON !== "undefined" && AUDIO_KEY_LESSON) || {};
+const audioBankLoaded = {};
+const audioBankLoading = {};
+function loadLessonBank(lid) {
+  if (!lid || audioBankLoaded[lid]) return Promise.resolve();
+  if (audioBankLoading[lid]) return audioBankLoading[lid];
+  audioBankLoading[lid] = new Promise(res => {
+    const s = document.createElement("script");
+    s.src = "js/audio-" + lid + ".js";
+    const done = () => { audioBankLoaded[lid] = true; res(); };
+    s.onload = done; s.onerror = done;
+    document.head.appendChild(s);
+  });
+  return audioBankLoading[lid];
+}
 function stopSpeak() {
-  if (!canSpeak()) return;
+  if (bankAudio) { try { bankAudio.pause(); } catch (e) {} bankAudio = null; }
+  if (!("speechSynthesis" in window)) return;
   try { speechSynthesis.cancel(); } catch (e) {}
 }
+/* Офлайн-аудио: готовые mp3 (базовый банк + банки уроков). Играют на любом устройстве,
+   даже там, где в системе нет китайского голоса (Huawei без сервисов Google). */
+function playBankUri(uri, rate, onend) {
+  try {
+    stopSpeak();
+    const a = new Audio(uri);
+    bankAudio = a;
+    a.playbackRate = Math.max(0.5, Math.min(1.4, rate || (typeof S !== "undefined" && S && S.ttsRate) || 0.9));
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      if (bankAudio === a) bankAudio = null;
+      if (onend) onend();
+    };
+    a.onended = finish;
+    const p = a.play();
+    if (p && p.catch) p.catch(() => {   // autoplay заблокирован до первого касания
+      if (!done) { done = true; if (bankAudio === a) bankAudio = null; }
+    });
+    return true;
+  } catch (e) { return false; }
+}
+function speakBank(text, rate, onend) {
+  if (typeof AUDIO_BANK === "undefined" || !AUDIO_BANK) return false;
+  const k = audioKey(text);
+  const uri = AUDIO_BANK[k];
+  if (uri) { playBankUri(uri, rate, onend); return true; }
+  /* фразы нет в загруженных банках → узнаём её урок из карты и тихо подгружаем банк */
+  const lid = AUDIO_LESSON[k];
+  if (!lid) return false;
+  loadLessonBank(lid).then(() => {
+    const u2 = AUDIO_BANK[k];
+    if (u2) playBankUri(u2, rate, onend); else speakTTS(text, rate, onend);
+  });
+  return true;
+}
 function speak(text, rate, onend) {
-  if (!canSpeak()) {
+  if (speakBank(text, rate, onend)) return;
+  speakTTS(text, rate, onend);
+}
+function speakTTS(text, rate, onend) {
+  if (!("speechSynthesis" in window)) {
     toast("Озвучка недоступна в этом браузере");
     if (onend) setTimeout(onend, 200);
     return;
