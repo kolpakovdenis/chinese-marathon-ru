@@ -1,30 +1,33 @@
 /* ============================================================
-   19. ГЛАВНЫЙ ЭКРАН: карта-постер из макета PSD (8 уровней)
+   19. ГЛАВНЫЙ ЭКРАН: карта-постер из макета PSD (9 уровней)
    ------------------------------------------------------------
    Арт-карта рисована в макете пользователя: пейзаж с горами,
-   рекой и лодкой, зигзаг-дорога, все иконки тем с подписями.
+   террасами и рекой, зигзаг-дорога, все иконки тем с подписями.
    Поверх картинки — прозрачные кнопки-хотспоты точно на узлах:
-   7 тем курса + Практика/Словарь/Иероглифы + Финальный Кубок.
+   8 тем курса + Практика/Словарь/Иероглифы + Финальный Кубок.
    Текущий уровень подсвечивается кольцом прогресса,
    завершённые — зелёной галочкой.
    ============================================================ */
-/* Центры узлов измерены по макету 416×2510 (топ-бар 66px срезан).
-   cy здесь — координата ПОСТЕРА (фон минус 66). */
+/* Центры узлов измерены по макету 416×3008 (топ-пилюля 61px и
+   нижний бар срезаны). cy здесь — координата ПОСТЕРА. */
 const MAP_NODES = [
-  { id: "b1",       label: "Знакомство",                     cx: 174, cy: 116, r: 78 },
-  { id: "practice", label: "Практика",       nav: "practice", cx: 346, cy: 88,  r: 50 },
-  { id: "vocab",    label: "Словарь",        nav: "vocab",    cx: 346, cy: 212, r: 48 },
-  { id: "chars",    label: "Иероглифы",      nav: "chars",    cx: 346, cy: 340, r: 44 },
-  { id: "b2",       label: "Помогаю по работе: завод и офис", cx: 92, cy: 458, r: 56 },
-  { id: "b3",       label: "1 день марафона",                 cx: 210, cy: 682, r: 57 },
-  { id: "b4",       label: "2 день марафона",                 cx: 114, cy: 974, r: 57 },
-  { id: "b5",       label: "3 день марафона",                 cx: 316, cy: 1208, r: 61 },
-  { id: "b6",       label: "Погружение",                      cx: 202, cy: 1446, r: 57 },
-  /* центр и радиус измерены по макету: тил-обводка иконки 7 = r 61.4 в (101.6,1690.9) */
-  { id: "b7",       label: "Живой китайский",                 cx: 102, cy: 1691, r: 58 },
-  { id: "cup",      label: "Финальный Кубок",  cup: true,    cx: 204, cy: 1985, r: 84 }
+  /* узел b1: центр и радиус измерены по новому PSD («Иконка Уровень 1 Знакомства»):
+     иконка стала меньше и сдвинулась вниз, кольцо прогресса теперь по её краю */
+  { id: "b1",       label: "Знакомства",                     cx: 191, cy: 277,  r: 61 },
+  { id: "practice", label: "Практика",       nav: "practice", cx: 347.5, cy: 90,   r: 48 },
+  { id: "vocab",    label: "Словарь",        nav: "vocab",    cx: 347.5, cy: 220,  r: 48 },
+  { id: "chars",    label: "Иероглифы",      nav: "chars",    cx: 347.5, cy: 346,  r: 46 },
+  { id: "b2",       label: "Помогаю по работе: завод и офис", cx: 106.5, cy: 602,  r: 64 },
+  { id: "b3",       label: "1 день марафона",                 cx: 224.5, cy: 827,  r: 64 },
+  { id: "b4",       label: "2 день марафона",                 cx: 128.5, cy: 1118, r: 64 },
+  { id: "b5",       label: "3 день марафона",                 cx: 330,   cy: 1353, r: 64 },
+  { id: "b6",       label: "Погружение",                      cx: 218.5, cy: 1591, r: 64 },
+  /* центры измерены по слоям нового макета: круги иконок 250–266px (2×) */
+  { id: "b7",       label: "Живой китайский",                 cx: 135.5, cy: 1811, r: 64 },
+  { id: "b8",       label: "Новогодний Китай",                cx: 299.5, cy: 2037, r: 64 },
+  { id: "cup",      label: "Финальный Кубок",  cup: true,    cx: 224.5, cy: 2367, r: 86 }
 ];
-const POSTER_W = 416, POSTER_H = 2444;
+const POSTER_W = 416, POSTER_H = 2779;
 function renderHome() {
   showScenery(false);                       // фон — сам постер, пейзаж подтем не нужен
   renderTopbar(false, "", "");
@@ -44,7 +47,7 @@ function renderHome() {
     if (n.cup) {
       const pct = coursePct();
       extra = '<span class="hs-cup">' + ic("trophy") + "</span>";
-      tip += pct >= 100 ? " — марафон пройден!" : " — пройди все 7 тем (" + pct + "%)";
+      tip += pct >= 100 ? " — марафон пройден!" : " — пройди все " + BLOCKS.length + " тем (" + pct + "%)";
     } else if (n.nav) {
       tip += " — откроется раздел";
     } else {
@@ -68,7 +71,7 @@ function renderHome() {
   });
   view.innerHTML =
     '<div class="map-poster fade-up" id="mapPoster">' +
-    '<img class="map-img" src="img/map/map.jpg" alt="Карта марафона: путь по темам от «Знакомства» до «Живого китайского» и Финального Кубка" draggable="false">' +
+    '<img class="map-img" src="img/map/map.jpg" alt="Карта марафона: путь по темам от «Знакомства» через «Новогодний Китай» до «Живого китайского» и Финального Кубка" draggable="false">' +
     hs +
     "</div>";
   $$(".hs[data-go]", view).forEach(btn => {
@@ -77,7 +80,7 @@ function renderHome() {
       if (t === "#cup") {
         const pct = coursePct();
         toast(pct >= 100 ? "Финальный Кубок твой! Марафон пройден на 100%" :
-          "Финальный Кубок — пройди все 7 тем. Пока " + pct + "% · " + doneBlocksCount() + " из 7");
+          "Финальный Кубок — пройди все " + BLOCKS.length + " тем. Пока " + pct + "% · " + doneBlocksCount() + " из " + BLOCKS.length);
         return;
       }
       if (t.indexOf("nav/") === 0) { go(t.slice(4)); return; }
@@ -523,24 +526,71 @@ function renderSearch() {
    Логика гарантированно содержит правильный ответ:
    • берём только элементы, у которых есть реальный перевод (r);
      у старых закреплений перевод достраивается из базы (favResolved);
-   • если закреплений меньше двух — тест собирается из всей базы VOCAB;
    • правильный вариант определяется по индексу (data-k), а не строкой —
-     он всегда есть среди кнопок и всегда подсвечивается зелёным. */
+     он всегда есть среди кнопок и всегда подсвечивается зелёным.
+   РОТАЦИЯ СЛОВ (чтобы тест не был «одним и тем же»):
+   • набор собирается заново на каждый прогон: до 4 закреплённых слов
+     (сначала те, что давно не показывались) + 2–3 новых слова из базы курса;
+   • слово с двумя верными ответами подряд «уходит в запас» — его метка
+     времени сдвигается на 2 суток, и оно возвращается позже остальных;
+   • ошибка, наоборот, возвращает слово в ближайший прогон;
+   • слова прошлого прогона пропускаются, если есть чем заменить. */
 function searchQuizRun(view) {
-  let pool = shuffle(Object.keys(S.fav)
+  const qlog = S.quiz || (S.quiz = {});
+  const lastAt = h => (qlog[h] && qlog[h].at) || 0;
+  const unseen = h => !qlog[h];
+  const mastered = h => !!(qlog[h] && qlog[h].streak >= 2);
+  const favs = shuffle(Object.keys(S.fav)
     .map(h => favResolved(h, S.fav[h]))
     .filter(it => it.r && it.r !== "—"));
-  if (pool.length < 2) pool = shuffle(VOCAB.filter(v => v.r));
-  const N = Math.min(6, pool.length);
+  /* база курса без текущих закреплений — источник новых слов */
+  const base = VOCAB.filter(v => v.r && v.r !== "—" && !S.fav[v.h]);
+  const N = Math.min(6, favs.length + base.length);
   if (N < 2) { toast("База пуста — тест не из чего собирать"); return; }
-  let i = 0, ok = 0;
+  /* закреплённые: освоенные — в конец очереди, дальше — по давности показа */
+  const favQueue = favs.slice().sort((a, b) =>
+    ((mastered(a.h) ? 1 : 0) - (mastered(b.h) ? 1 : 0)) || (lastAt(a.h) - lastAt(b.h)));
+  const prev = S.quizLast || [];
+  const wantFav = Math.min(favs.length, Math.min(4, N));
+  let picked = favQueue.filter(it => prev.indexOf(it.h) < 0).slice(0, wantFav);
+  if (picked.length < wantFav) picked = favQueue.slice(0, wantFav);
+  const haveFav = picked.length;
+  /* новые слова: сначала ни разу не показанные, потом самые давние */
+  const fresh = shuffle(base.filter(v => unseen(v.h) && picked.every(p => p.h !== v.h)));
+  const stale = base.filter(v => !unseen(v.h) && picked.every(p => p.h !== v.h))
+    .sort((a, b) => lastAt(a.h) - lastAt(b.h));
+  picked = picked.concat(fresh, stale).slice(0, N);
+  picked = shuffle(picked);
+  const newCount = picked.filter(it => unseen(it.h)).length;
+  S.quizLast = picked.map(it => it.h);
+  saveState();
   /* пул неверных вариантов: все переводы базы, без дублей и без правильного */
   const rSeen = {}, rPool = [];
   VOCAB.forEach(v => { const k = String(v.r || "").trim(); if (k && !rSeen[k]) { rSeen[k] = 1; rPool.push(v.r); } });
   Object.keys(S.fav).forEach(h => { const it = favResolved(h, S.fav[h]); const k = String(it.r || "").trim(); if (k && !rSeen[k]) { rSeen[k] = 1; rPool.push(it.r); } });
   const st = { ok: 0, miss: 0 };
+  /* отметка «слово показано» — момент показа идёт в ротацию */
+  function markShown(it) {
+    const q = qlog[it.h] || (qlog[it.h] = { at: 0, ok: 0, miss: 0, streak: 0, seen: 0 });
+    q.at = Date.now(); q.seen = (q.seen || 0) + 1;
+    saveState();
+  }
+  /* отметка ответа: верно ×2 подряд — слово уходит в запас (на 2 суток);
+     ошибка — слово возвращается в ближайший прогон */
+  function markAnswer(it, ok) {
+    const q = qlog[it.h] || (qlog[it.h] = { at: Date.now(), ok: 0, miss: 0, streak: 0, seen: 1 });
+    if (ok) {
+      q.ok++; q.streak++;
+      if (q.streak >= 2) q.at = Date.now() + 2 * 864e5;
+    } else {
+      q.miss++; q.streak = 0; q.at = 0;
+    }
+    saveState();
+  }
+  let i = 0, ok = 0;
   function show() {
-    const it = pool[i];
+    const it = picked[i];
+    markShown(it);
     const wrong = shuffle(rPool.filter(r => String(r).trim() !== String(it.r).trim())).slice(0, 3);
     const opts = shuffle([it.r].concat(wrong));
     const okIdx = opts.findIndex(o => String(o) === String(it.r));   // правильный всегда среди вариантов
@@ -563,10 +613,12 @@ function searchQuizRun(view) {
         if (k === okIdx) {
           b.classList.add("correct");
           ok++; st.ok++;
+          markAnswer(it, true);
           speak(it.h);
         } else {
           b.classList.add("wrong");
           st.miss++;
+          markAnswer(it, false);
           const okBtn = $("#sqOpts", view).querySelector('[data-k="' + okIdx + '"]');
           if (okBtn) okBtn.classList.add("correct");
         }
@@ -583,6 +635,7 @@ function searchQuizRun(view) {
         view.innerHTML =
           '<div class="card summary fade-up"><h2>Мини-тест пройден!</h2>' +
           "<p>Верно: " + ok + " из " + N + (st.miss ? " · ошибок: " + st.miss : " · без ошибок") + " · +" + bonus + " XP</p>" +
+          (newCount ? '<p class="foot-note">Новых слов в наборе: ' + newCount + " — освоишь их, и они тоже уйдут в запас, а придут следующие</p>" : "") +
           '<div class="ex-actions" style="justify-content:center">' +
           '<button class="btn ghost" id="sqAgain">' + ic("refresh") + " Ещё раз</button>" +
           '<button class="btn primary" id="sqBack">' + ic("search") + " К поиску</button></div></div>";
@@ -637,7 +690,7 @@ function profileAchievements() {
     { icon: "key", name: "Ключник", desc: "Пройди 3 урока «Живого китайского»", ok: b7Done >= 3 },
     { icon: "bulb", name: "Коллекционер ★", desc: "Закрепи 15 элементов в «Поиске»", ok: favCount() >= 15 },
     { icon: "check", name: "Живой китайский", desc: "Заверши все 7 уроков уровня 7", ok: b7.lessons.every(l => lessonRec(l.id).done) },
-    { icon: "trophy", name: "Марафонец", desc: "Пройди все 7 тем курса", ok: done7 >= BLOCKS.length }
+    { icon: "trophy", name: "Марафонец", desc: "Пройди все темы курса", ok: done7 >= BLOCKS.length }
   ];
 }
 function renderProfile() {

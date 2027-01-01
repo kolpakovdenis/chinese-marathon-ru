@@ -139,6 +139,8 @@ function defaultState() {
     timeSec: 0,             // общее время в игре (секунды, копится по сессиям)
     curBlock: "",           // выбранный на карте уровень (id блока) — для алмаза и панели баллов
     fav: {},                // звёздочки ★: "你好" → {h,p,kg,r,bt} — блок «Поиск»
+    quiz: {},               // мини-тест «Проверь себя": слово → {at, ok, miss, streak, seen}
+    quizLast: [],           // слова прошлого прогона мини-теста (для ротации)
     profile: { name: "", goal: "", minutes: 15, level: "start" }  // анкета профиля
   };
 }
@@ -150,6 +152,8 @@ function loadState() {
     st.lessons = st.lessons || {};
     st.items = st.items || {};
     st.fav = st.fav || {};
+    st.quiz = st.quiz || {};
+    if (!Array.isArray(st.quizLast)) st.quizLast = [];
     st.profile = Object.assign(defaultState().profile, st.profile || {});
     if (typeof st.timeSec !== "number" || st.timeSec < 0) st.timeSec = 0;
     return st;
@@ -495,6 +499,12 @@ function audioKey(text) {
   return String(text).replace(/[\s！。？，、；："'（）「」《》!?,.;:()\[\]{}·—–\-…]+/g, "");
 }
 let bankAudio = null;   // текущий плеер офлайн-аудио
+/* ПОВТОР НА МЕДЛЕННОЙ СКОРОСТИ: если ту же фразу запустить в течение
+   10 секунд после того, как она закончила звучать, она прозвучит на 0,6 —
+   скорость подобрана так, чтобы замедление было заметно на слух */
+const REPLAY_SLOW_MS = 10000;
+const REPLAY_SLOW_RATE = 0.6;
+let lastSpoken = { key: "", startedAt: 0, endedAt: 0 };
 /* КАРТА ФРАЗ → банк (js/audio-index.js): фраза не в памяти → подгружаем нужный файл банка */
 const AUDIO_LESSON = (typeof AUDIO_KEY_LESSON !== "undefined" && AUDIO_KEY_LESSON) || {};
 const audioBankLoaded = {};
@@ -554,8 +564,23 @@ function speakBank(text, rate, onend) {
   return true;
 }
 function speak(text, rate, onend) {
-  if (speakBank(text, rate, onend)) return;
-  speakTTS(text, rate, onend);
+  /* Повтор той же фразы в течение 10 секунд звучит медленнее (0,6) —
+     так заметно расслышать тоны и новые слоги. Явно запрошенная
+     «черепаха» (медленнее 0,6) не ускоряется. Очередь отсчитывается и
+     от начала фразы: если нажать кнопку ещё раз, пока фраза звучит,
+     перезапуск тоже пойдёт медленно. */
+  const k = audioKey(text);
+  const now = Date.now();
+  const lastMark = lastSpoken.endedAt || lastSpoken.startedAt;
+  const isReplay = k && k === lastSpoken.key &&
+    lastMark > 0 && now - lastMark <= REPLAY_SLOW_MS && now >= lastMark;
+  const slow = isReplay && !(typeof rate === "number" && rate < REPLAY_SLOW_RATE);
+  const useRate = slow ? REPLAY_SLOW_RATE : rate;
+  lastSpoken = { key: k, startedAt: now, endedAt: 0 };
+  const fin = () => { lastSpoken.endedAt = Date.now(); if (onend) onend(); };
+  if (slow) toast("Медленный повтор ×0,6");
+  if (speakBank(text, useRate, fin)) return;
+  speakTTS(text, useRate, fin);
 }
 function speakTTS(text, rate, onend) {
   if (!("speechSynthesis" in window)) {
@@ -1074,7 +1099,18 @@ const TONE_WORDS = [
   { h: "祝", syl: "zhu", tone: 4, p: "zhù",  r: "желать; 祝您 — желаю вам" },
   { h: "笑", syl: "xiao", tone: 4, p: "xiào", r: "смеяться" },
   { h: "苦", syl: "ku", tone: 3, p: "kǔ",   r: "горький; 辛苦 — трудность" },
-  { h: "心", syl: "xin", tone: 1, p: "xīn",  r: "сердце" }
+  { h: "心", syl: "xin", tone: 1, p: "xīn",  r: "сердце" },
+  /* Уровень 8 «Новогодний Китай»: тоны слов темы */
+  { h: "健", syl: "jian", tone: 4, p: "jiàn", r: "сила, здоровье — 健康" },
+  { h: "康", syl: "kang", tone: 1, p: "kāng", r: "покой, здоровье — 健康" },
+  { h: "寿", syl: "shou", tone: 4, p: "shòu", r: "долголетие — 寿桃" },
+  { h: "桃", syl: "tao", tone: 2, p: "táo",   r: "персик — 寿桃" },
+  { h: "抛", syl: "pao", tone: 1, p: "pāo",   r: "бросать — 抛柑" },
+  { h: "柑", syl: "gan", tone: 1, p: "gān",   r: "мандарин — 抛柑" },
+  { h: "福", syl: "fu", tone: 2, p: "fú",     r: "счастье — 五福" },
+  { h: "岁", syl: "sui", tone: 4, p: "suì",   r: "год, возраст — 长命百岁" },
+  { h: "红", syl: "hong", tone: 2, p: "hóng", r: "красный — 红内衣" },
+  { h: "灯", syl: "deng", tone: 1, p: "dēng", r: "фонарь — 赏花灯" }
 ];
 /* Слово для тонального задания: тот же слог и тот же тон,
    чтобы надпись и звук всегда совпадали */
@@ -1157,7 +1193,7 @@ function updateTopbarChips() {
     const n = cb ? blockIdx(cb) + 1 : levelOf(S.xp);
     gem.innerHTML = ic("gem") + " " + n;
     gem.dataset.num = n;
-    gem.title = "Уровень " + n + " из 7" + (cb ? " — «" + cb.title + "»" : "") + "\nМарафон китайский: " + coursePct() + "% (" + doneBlocksCount() + " из 7 тем)";
+    gem.title = "Уровень " + n + " из " + BLOCKS.length + (cb ? " — «" + cb.title + "»" : "") + "\nМарафон китайский: " + coursePct() + "% (" + doneBlocksCount() + " из " + BLOCKS.length + " тем)";
   }
   const gemNum = $("#gemNum");
   if (gemNum) {
@@ -1165,15 +1201,15 @@ function updateTopbarChips() {
     const n = cb ? blockIdx(cb) + 1 : levelOf(S.xp);
     gemNum.textContent = n;
     const gBtn = gemNum.closest(".gem-chip");
-    if (gBtn) gBtn.title = "Уровень " + n + " из 7" + (cb ? " — «" + cb.title + "»" : "") + "\nМарафон китайский: " + coursePct() + "% (" + doneBlocksCount() + " из 7 тем)";
+    if (gBtn) gBtn.title = "Уровень " + n + " из " + BLOCKS.length + (cb ? " — «" + cb.title + "»" : "") + "\nМарафон китайский: " + coursePct() + "% (" + doneBlocksCount() + " из " + BLOCKS.length + " тем)";
   }
   /* прогресс «Марафон китайский» — растёт по мере завершения заданий каждого уровня */
   const mar = $("#marChip");
-  if (mar && !$("#marBar")) mar.innerHTML = "Марафон " + doneBlocksCount() + "/7";
+  if (mar && !$("#marBar")) mar.innerHTML = "Марафон " + doneBlocksCount() + "/" + BLOCKS.length;
   const marBar = $("#marBar");
   if (marBar) marBar.style.width = coursePct() + "%";
   const marFrac = $("#marFrac");
-  if (marFrac) marFrac.textContent = doneBlocksCount() + "/7";
+  if (marFrac) marFrac.textContent = doneBlocksCount() + "/" + BLOCKS.length;
   /* секундомер: общее время на странице с игрой (в <b> — на телефоне
      текст прячется CSS-ом, остаётся компактная иконка) */
   const tc = $("#timeChip");

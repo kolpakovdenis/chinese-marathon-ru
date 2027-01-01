@@ -871,6 +871,7 @@ function renderTracePad(host, line) {
 EX.dialog = function (el, step, api) {
   const item = step.d;
   let ti = 0, wrongs = 0, finished = false;
+  let dlgGen = 0;   // поколение диалога: «Заново»/«Пропустить» обрывают очередь речи
   el.innerHTML =
     '<div class="step-title">Диалог: ' + esc(item.title) + "</div>" +
     '<div class="card ex-card fade-up" style="text-align:left;padding:14px">' +
@@ -909,15 +910,26 @@ EX.dialog = function (el, step, api) {
     });
   }
   function pick(btn, o) {
+    dlgGen++;
+    const gen = dlgGen;
     optsEl.innerHTML = "";
     const b = document.createElement("div");
     b.className = "bubble user";
-    b.innerHTML = zhStackHtml(o.t, o.p, o.kg, o.r, { cls: "zstack-bub" });
+    b.innerHTML = zhStackHtml(o.t, o.p, o.kg, o.r, { cls: "zstack-bub" }) +
+      (canSpeak() ? '<button class="say" data-say="' + esc(o.t) + '">' + ic("volume") + "</button>" : "");
     box.appendChild(b);
+    bindSay(b);
     if (btn) btn.classList.add("correct");
     ti++;
-    if (ti >= item.turns.length) finishDialogue();
-    else setTimeout(() => addBot(item.turns[ti]), 650);
+    if (ti >= item.turns.length) {
+      finishDialogue();
+      if (canSpeak() && S.autoSpeak) speak(o.t);   // озвучиваем и свою карточку
+    } else {
+      /* своя реплика звучит первой, реплика собеседника — после неё */
+      const next = () => { if (gen !== dlgGen) return; setTimeout(() => addBot(item.turns[ti]), 350); };
+      if (canSpeak() && S.autoSpeak) speak(o.t, null, next);
+      else setTimeout(() => addBot(item.turns[ti]), 650);
+    }
     setTimeout(() => b.scrollIntoView({ behavior: "smooth", block: "end" }), 60);
   }
   /* --- Секция прописи диалога: трафарет каждой реплики --- */
@@ -979,9 +991,10 @@ EX.dialog = function (el, step, api) {
       setTimeout(() => t.scrollIntoView({ behavior: "smooth", block: "end" }), 60);
     }, 500);
   }
-  $("#chRetry", el).onclick = () => { ti = 0; wrongs = 0; finished = false; box.innerHTML = ""; optsEl.innerHTML = ""; const wr = $("#chWrite", el); if (wr) wr.remove(); $("#chNext", el).classList.add("hidden"); $("#chRetry", el).classList.remove("hidden"); $("#chSkip", el).classList.remove("hidden"); addBot(item.turns[0]); };
+  $("#chRetry", el).onclick = () => { dlgGen++; ti = 0; wrongs = 0; finished = false; box.innerHTML = ""; optsEl.innerHTML = ""; const wr = $("#chWrite", el); if (wr) wr.remove(); $("#chNext", el).classList.add("hidden"); $("#chRetry", el).classList.remove("hidden"); $("#chSkip", el).classList.remove("hidden"); addBot(item.turns[0]); };
   $("#chWriteBtn", el).onclick = () => renderDialogWriting(true);
   $("#chSkip", el).onclick = () => {
+    dlgGen++;
     api.ok(4);
     box.innerHTML = "";
     optsEl.innerHTML = "";
